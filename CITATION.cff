@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Sentiment Analysis Benchmark on IMDB"
+abstract: >-
+  A reproducible benchmark comparing classical machine-learning, deep-learning,
+  and transformer models for binary sentiment classification on the IMDB movie
+  review dataset, under one preprocessing path and one fixed stratified split.
+type: software
+authors:
+  - family-names: Alnuaimi
+    given-names: Khaled
+version: 0.1.0
+date-released: "2026-06-27"
+license: MIT
+repository-code: "https://github.com/khshalnuaimi/sentiment-analysis-benchmark"
+keywords:
+  - sentiment-analysis
+  - natural-language-processing
+  - imdb
+  - text-classification
+  - benchmark
+references:
+  - type: conference-paper
+    title: "Learning Word Vectors for Sentiment Analysis"
+    authors:
+      - family-names: Maas
+        given-names: Andrew L.
+      - family-names: Daly
+        given-names: Raymond E.
+      - family-names: Pham
+        given-names: Peter T.
+      - family-names: Huang
+        given-names: Dan
+      - family-names: Ng
+        given-names: Andrew Y.
+      - family-names: Potts
+        given-names: Christopher
+    year: 2011
+    collection-title: >-
+      Proceedings of the 49th Annual Meeting of the Association for
+      Computational Linguistics: Human Language Technologies
+    start: 142
+    end: 150
+    publisher:
+      name: Association for Computational Linguistics
+    url: "https://aclanthology.org/P11-1015/"
