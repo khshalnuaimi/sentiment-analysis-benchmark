@@ -30,7 +30,12 @@ _IMDB_REPO_ID: str = "stanfordnlp/imdb"
 
 # Local cache directory for the HuggingFace download (kept out of version control).
 _DEFAULT_CACHE_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))),
+    # Three levels up from src/sentiment_benchmark/data.py is the repository root.
+    # A fourth escaped the repo entirely and wrote the cache beside it, outside
+    # .gitignore's ``data/`` rule; the sibling repos use parents[2] for the same
+    # reason. Keep this in step with the docstring below, which promises
+    # ``data/hf_cache`` inside the repository.
+    os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
     "data",
     "hf_cache",
 )
