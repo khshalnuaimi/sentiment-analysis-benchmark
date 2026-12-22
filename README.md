@@ -2,6 +2,7 @@
 
 A reproducible benchmark comparing classical machine-learning, deep-learning, and transformer models for binary sentiment classification on the IMDB movie-review dataset.
 
+[![Tests](https://github.com/khshalnuaimi/sentiment-analysis-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/khshalnuaimi/sentiment-analysis-benchmark/actions/workflows/tests.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)
 
