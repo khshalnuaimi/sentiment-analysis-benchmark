@@ -16,7 +16,7 @@ The point of this repository is not to win on accuracy alone. It is to put three
 - An LSTM trained from scratch learns word order but needs more data and time.
 - A fine-tuned transformer is the strongest model and the most expensive to run.
 
-Every model trains and is scored on one fixed stratified train/validation/test split with one preprocessing path, so differences in the results table come from the model, not from the data handling. A `--sample-size` flag lets the whole benchmark finish in minutes on a CPU; the same code scales to the full 50k reviews on a GPU.
+Within a run, all models are trained and scored on the same fixed, stratified train/validation/test split, so differences in a results table do not come from different reviews. A `--sample-size` flag lets the whole benchmark finish in minutes on a CPU; the same code scales to the full 50k reviews on a GPU.
 
 ## Models
 
@@ -26,7 +26,7 @@ Every model trains and is scored on one fixed stratified train/validation/test s
 | Deep | Bidirectional LSTM | A small PyTorch recurrent network trained from scratch: embedding to LSTM to linear head. Learns sequence structure. |
 | Transformer | DistilBERT (fine-tuned) | A distilled BERT (Sanh et al., 2019) fine-tuned via HuggingFace `transformers`. The strong baseline; opt-in because of its compute cost. |
 
-The classical and LSTM models share one cleaning path (HTML stripping, lowercasing, light punctuation normalization, and a negation-aware stop-word list that keeps "not", "no", "never", and friends — the most predictive sentiment cues). The transformer deliberately uses its own subword tokenizer on the raw text instead: `distilbert-base-uncased` ships a WordPiece tokenizer that handles casing and normalization itself (it lowercases and strips accents as part of pretraining) and adds the model's own special tokens, so hand cleaning would only discard signal. That difference is intentional and documented in `preprocess.py` and `transformer.py`.
+The classical and LSTM models use the same text cleaning steps (HTML stripping, lowercasing, and light punctuation normalization). The classical vectorizer also uses a negation-aware stop-word list that keeps "not", "no", "never", and similar words, which are often informative sentiment cues. The LSTM removes no stop words. The transformer deliberately uses its own subword tokenizer on the raw text instead: `distilbert-base-uncased` ships a WordPiece tokenizer that handles casing and normalization itself (it lowercases and strips accents as part of pretraining) and adds the model's own special tokens, so hand cleaning would only discard signal. That difference is intentional and documented in `preprocess.py` and `transformer.py`.
 
 ## Install
 
@@ -46,7 +46,7 @@ uv sync --extra nlp --extra viz
 
 ## Quickstart
 
-Run the classical and LSTM families on a 2,000-review subsample (CPU, a few minutes):
+Run the classical and LSTM families on a 2,000-review subsample (CPU, a few minutes; needs the `nlp` extra; use `--models classical` with the core install):
 
 ```bash
 uv run python examples/run_benchmark.py --models classical,lstm --sample-size 2000
@@ -71,10 +71,10 @@ uv run python examples/run_benchmark.py --models classical,lstm,transformer \
 
 These are **measured** subsample results, not the full-50k ceiling. They were produced on Apple Silicon (M-series, `mps` device) with `seed=42` and TF-IDF features (`ngram_range=(1, 2)`, `max_features=20000`, negation-aware stop words). Two runs were needed because the families ran on different per-split sample sizes, so they are reported separately rather than forced into one misleading table; reproduction commands are under each table.
 
-Each table reports two timing columns, defined consistently across all model families:
+Each table reports two timing columns for every model family:
 
 - **`fit_seconds`** — the model fit only (the classical classifier fit excluding feature extraction; the LSTM/DistilBERT training loop). The apples-to-apples "time to learn the weights".
-- **`end_to_end_seconds`** — text cleaning plus feature extraction / tokenization plus the fit, measured to the same boundary across all three families: it stops once the model is trained and **excludes test-set inference**, so the column is comparable family-to-family.
+- **`end_to_end_seconds`** — text cleaning, feature extraction or tokenization, and model fitting. For all three families, the timer stops once the model is trained and **excludes test-set inference**. The LSTM and DistilBERT times include encoding the test set. The classical times exclude vectorizing it.
 
 (The transformer's `end_to_end_seconds` excludes the one-time model/tokenizer download.)
 
@@ -82,7 +82,7 @@ Each table reports two timing columns, defined consistently across all model fam
 
 ### Classical and LSTM — 4,000 reviews per split
 
-These four models share one fixed split (train = 4,000, validation = 400, test = 4,000; the official IMDB test split held out, no leakage) and are directly comparable.
+These four models share one fixed split (train = 4,000, validation = 400, test = 4,000) and are directly comparable. The official IMDB test split is held out. Duplicate texts in the original data are retained, and 123 distinct texts appear in both the full official train and test splits.
 
 ```bash
 uv run python examples/run_benchmark.py --models classical,lstm --sample-size 4000
@@ -109,10 +109,10 @@ uv run python examples/run_benchmark.py --models transformer --sample-size 1500
 
 Notes:
 
-- These are subsample numbers and are systematically lower than the full-50k ceiling. On a small subsample the linear TF-IDF baselines are already strong (~0.85 accuracy) and hard to beat — the expected result for this dataset. Keeping negation cues in the vocabulary (rather than stripping them as ordinary stop words) is part of why the linear models are this strong.
+- These are subsample numbers and are systematically lower than the full-50k ceiling. On a small subsample the linear TF-IDF baselines are already strong (~0.85 accuracy) and hard to beat — the expected result for this dataset. Negation cues are kept in the vocabulary. Their effect on accuracy was not measured here.
 - The from-scratch LSTM still underperforms here (~0.67 accuracy): trained on only 4,000 reviews for 3 epochs it does not see enough data to learn useful sequence structure, and it needs far more data (and epochs) to compete with the linear baselines.
 - DistilBERT reaches ~0.85 accuracy from just 1,500 reviews and a single epoch — strong data efficiency — but at this tiny, single-epoch budget it does not yet pull clear of the classical baselines. With the full dataset, more epochs, and a GPU it is expected to be the strongest model; that full run is out of scope for a CPU/MPS demo here.
-- On the timing columns: the classical models' `fit_seconds` is a few milliseconds (a linear solve over a sparse matrix), and their `end_to_end_seconds` is dominated by text cleaning. The LSTM's cost is the training loop itself. This is exactly the accuracy-versus-compute tradeoff the benchmark is built to surface.
+- For the classical models, `fit_seconds` is about 20 milliseconds or less (a linear solve over a sparse matrix), and text cleaning accounts for most of `end_to_end_seconds`. The LSTM's cost is the training loop itself. This is exactly the accuracy-versus-compute tradeoff the benchmark is built to surface.
 
 ## Dataset
 

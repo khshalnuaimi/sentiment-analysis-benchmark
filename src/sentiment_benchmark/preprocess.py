@@ -1,8 +1,8 @@
 """Text cleaning and feature extraction for the classical and LSTM models.
 
 A single cleaning function, :func:`clean_text`, is applied consistently to every
-classical and deep-learning model so feature differences come from the model, not
-the preprocessing. The transformer path deliberately bypasses this: subword
+classical and deep-learning model so feature differences do not come from
+the text cleaning. The transformer path deliberately bypasses this: subword
 tokenizers (e.g. DistilBERT's WordPiece) are trained on raw text and rely on
 the model's own special tokens, so aggressive cleaning would hurt rather than
 help. See ``transformer.py`` for that path.
@@ -10,8 +10,7 @@ help. See ``transformer.py`` for that path.
 The classical vectorizer uses a *negation-aware* stop-word list
 (:data:`NEGATION_AWARE_STOP_WORDS`): scikit-learn's English defaults with
 negation cues such as "not", "no", and "never" removed, because those tokens are
-the most predictive signal for sentiment and the off-the-shelf list would discard
-them.
+often informative for sentiment and the off-the-shelf list would discard them.
 """
 
 from __future__ import annotations
@@ -32,7 +31,7 @@ _WHITESPACE_RE = re.compile(r"\s+")
 _NON_TOKEN_RE = re.compile(r"[^a-z0-9'!? ]+")
 
 # Negation cues that scikit-learn's built-in English list would discard. These are
-# the single most predictive tokens for sentiment ("not good" vs "good"), so we
+# often informative tokens for sentiment ("not good" vs "good"), so we
 # keep them in the vocabulary by removing them from the stop-word set. These are
 # whole-word cues; contraction suffixes like "n't" are not listed because the
 # default scikit-learn tokenizer splits on punctuation and drops the apostrophe,
@@ -135,8 +134,8 @@ def build_vectorizer(
         # on casing to avoid double work and surprises.
         "lowercase": False,
         # Use scikit-learn's English stop words *minus* negation cues. The default
-        # ``"english"`` list strips "not"/"no"/"never"/..., which are the most
-        # predictive tokens for sentiment; dropping them destroys signal. See
+        # ``"english"`` list strips "not"/"no"/"never"/..., which are often
+        # informative for sentiment. See
         # ``NEGATION_AWARE_STOP_WORDS`` above.
         "stop_words": NEGATION_AWARE_STOP_WORDS,
     }

@@ -1,9 +1,8 @@
 """Reproducible sentiment-analysis benchmark on the IMDB movie-review dataset.
 
 This package compares classical machine-learning, deep-learning, and transformer
-models for binary sentiment classification under one preprocessing path and one
-fixed stratified train/validation/test split, so the numbers are comparable
-across model families.
+models for binary sentiment classification under one fixed stratified
+train/validation/test split, so the numbers are comparable across model families.
 
 Public API
 ----------

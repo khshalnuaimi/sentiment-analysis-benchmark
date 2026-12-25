@@ -87,8 +87,8 @@ def test_build_vectorizer_rejects_unknown_kind() -> None:
 
 
 def test_negation_words_survive_cleaning() -> None:
-    # The cleaner must keep explicit negation cues; they are the single most
-    # predictive sentiment tokens ("not good" vs "good").
+    # The cleaner must keep explicit negation cues; they are often
+    # informative sentiment tokens ("not good" vs "good").
     cleaned = clean_text("This was NOT good and never funny, no thanks.")
     tokens = cleaned.split()
     assert "not" in tokens

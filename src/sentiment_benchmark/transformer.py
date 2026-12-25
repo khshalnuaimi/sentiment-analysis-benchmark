@@ -7,7 +7,7 @@ use a GPU (CUDA or Apple Silicon MPS) and a larger subsample/epoch budget.
 
 Unlike the classical and LSTM paths, the text is *not* run through
 :func:`~sentiment_benchmark.preprocess.clean_text`. DistilBERT's WordPiece tokenizer
-expects raw, cased text with intact punctuation and adds its own special tokens, so
+expects raw text with intact punctuation and adds its own special tokens, so
 hand cleaning would discard signal the model was pretrained to use. The tokenizer is
 the transformer's preprocessing.
 
@@ -170,9 +170,8 @@ def train_transformer(
     fit_seconds = time.perf_counter() - fit_start
 
     # end_to_end stops here — tokenization (train + test) + fine-tune, excluding
-    # the test inference forward pass — so the boundary matches the classical and
-    # LSTM families. Test tokenization is cheap relative to the eval loop; this
-    # makes the column slightly conservative rather than under-reported.
+    # the test inference forward pass. The LSTM times also include encoding the
+    # test set; the classical times leave out vectorizing it.
     end_to_end_seconds = time.perf_counter() - end_to_end_start
 
     model.eval()

@@ -110,12 +110,12 @@ def train_classical_models(
         )
         clf = _CLASSICAL_MODELS[name]()
 
-        # Fit the vectorizer and classifier separately so the two timing
-        # boundaries match the deep models: ``fit_seconds`` is the classifier fit
+        # Fit the vectorizer and classifier separately so the two timings
+        # stay separate: ``fit_seconds`` is the classifier fit
         # alone (no feature extraction), ``end_to_end_seconds`` adds the shared
         # cleaning plus this model's TF-IDF/BoW fit. The same fitted vectorizer
-        # transforms the test split, so the fitted vocabulary is reused at
-        # predict time.
+        # transforms the test split (outside both timings), so the fitted
+        # vocabulary is reused at predict time.
         vec_start = time.perf_counter()
         x_train = vectorizer.fit_transform(train_clean)
         vec_seconds = time.perf_counter() - vec_start

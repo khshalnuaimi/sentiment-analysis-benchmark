@@ -31,10 +31,6 @@ _IMDB_REPO_ID: str = "stanfordnlp/imdb"
 # Local cache directory for the HuggingFace download (kept out of version control).
 _DEFAULT_CACHE_DIR = os.path.join(
     # Three levels up from src/sentiment_benchmark/data.py is the repository root.
-    # A fourth escaped the repo entirely and wrote the cache beside it, outside
-    # .gitignore's ``data/`` rule; the sibling repos use parents[2] for the same
-    # reason. Keep this in step with the docstring below, which promises
-    # ``data/hf_cache`` inside the repository.
     os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
     "data",
     "hf_cache",
@@ -126,9 +122,11 @@ def load_imdb(
 
     Notes
     -----
-    The official IMDB test split is held out verbatim, so it never overlaps the
-    training or validation data. The validation set is a stratified slice of the
-    official training split, leaving the remainder for training.
+    The official IMDB test split is held out and never used for training or
+    validation. The validation set is a stratified slice of the official training
+    split, leaving the remainder for training. Duplicate texts in the original
+    data are not removed: 123 distinct texts appear in both the official train and
+    test splits.
 
     Raises
     ------

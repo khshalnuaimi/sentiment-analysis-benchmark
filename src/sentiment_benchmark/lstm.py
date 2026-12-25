@@ -336,8 +336,8 @@ def train_lstm(
     if best_state is not None:
         model.load_state_dict(best_state)
 
-    # end_to_end stops here — clean + encode + fit, excluding test inference —
-    # so the boundary matches the classical and transformer families.
+    # end_to_end stops here — clean + encode + fit, excluding test inference.
+    # Encoding covers the test set too; the classical times leave that step out.
     end_to_end_seconds = time.perf_counter() - end_to_end_start
 
     test_logits = _eval_logits(x_test, len_test)

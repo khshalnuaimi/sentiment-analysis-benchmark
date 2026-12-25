@@ -4,7 +4,7 @@ title: "Sentiment Analysis Benchmark on IMDB"
 abstract: >-
   A reproducible benchmark comparing classical machine-learning, deep-learning,
   and transformer models for binary sentiment classification on the IMDB movie
-  review dataset, under one preprocessing path and one fixed stratified split.
+  review dataset, under one fixed stratified split.
 type: software
 authors:
   - family-names: Alnuaimi

@@ -67,7 +67,7 @@ def test_splits_are_disjoint_no_leakage(patched_datasets) -> None:
     train = set(splits.train_texts)
     val = set(splits.val_texts)
     test = set(splits.test_texts)
-    # The official test split is held out, so it cannot overlap train/val.
+    # The official test split is held out, and the synthetic texts are unique.
     assert train.isdisjoint(test)
     assert val.isdisjoint(test)
     # Train and validation come from disjoint index sets of the training split.

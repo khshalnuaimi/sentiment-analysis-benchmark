@@ -2,7 +2,8 @@
 
 Examples
 --------
-Run the classical + LSTM families on a 2,000-review subsample (CPU, minutes)::
+Run the classical + LSTM families on a 2,000-review subsample (CPU, minutes;
+needs the ``nlp`` extra; use ``--models classical`` with the core install)::
 
     uv run python examples/run_benchmark.py --models classical,lstm --sample-size 2000
 

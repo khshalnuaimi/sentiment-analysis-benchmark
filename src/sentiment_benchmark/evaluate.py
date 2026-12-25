@@ -1,21 +1,20 @@
 """Metrics, per-model result records, and results-table assembly.
 
-All models report the same four classification metrics plus two consistently
-defined wall-clock timings, so the comparison is apples-to-apples. Metrics use
-binary averaging with the positive class (label ``1``) as the target, which is
-the standard convention for this dataset.
+All models report the same four classification metrics plus two wall-clock
+timings. Metrics use binary averaging with the positive class (label ``1``) as the
+target, which is the standard convention for this dataset.
 
-Timing is reported on two boundaries that mean the same thing for every family:
+Timing is reported on two boundaries:
 
 - ``fit_seconds`` -- model fit only (the classical ``pipeline.fit`` excluding the
   vectorizer, the LSTM/transformer training loop), the apples-to-apples
   "how long to learn the weights" number.
 - ``end_to_end_seconds`` -- the full per-family pipeline: text cleaning plus
-  feature extraction / tokenization plus the fit. This is what a user actually
-  waits for.
+  feature extraction / tokenization plus the fit, without test-set inference. The
+  deep models' times include encoding the test set; the classical times do not
+  include vectorizing it.
 
-Reporting both avoids the earlier trap where the classical timing happened to
-include the TF-IDF fit while the deep models' timing started only after encoding.
+Reporting both keeps feature-extraction time separate from fit time.
 """
 
 from __future__ import annotations
